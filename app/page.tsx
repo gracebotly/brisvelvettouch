@@ -1,69 +1,83 @@
 import Image from "next/image";
+import type { Metadata } from "next";
+import { HeroMedia } from "@/components/HeroMedia";
+import { Footer } from "@/components/Footer";
+import { Icon } from "@/components/Icons";
+import { InquiryForm } from "@/components/InquiryForm";
+import { indexable } from "@/lib/indexing";
+import { mailEnabled } from "@/lib/mail";
+import { site, call, text } from "@/lib/site";
+
+const image = {
+  url: "/social/bris-velvet-touch.png",
+  width: 1200, height: 630, alt: site.name,
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { absolute: site.title },
+  description: site.description,
+  alternates: { canonical: site.url },
+  robots: indexable ? undefined : { index: false },
+  openGraph: {
+    type: "website", locale: "en_US", siteName: site.name,
+    url: site.url, title: site.title, description: site.description,
+    images: [image],
+  },
+  twitter: {
+    card: "summary_large_image", title: site.title,
+    description: site.description, images: [image],
+  },
+};
+
+const business = site.url + "#business";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: site.name, url: site.url, publisher: { "@id": business } },
+    { "@type": "Organization", "@id": business, name: site.name, url: site.url, areaServed: site.cities },
+  ],
+};
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <script type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <header>
+        <div className="wrap">
+          <div className="brand">
+            <Image src={site.logo} alt="" width={54} height={54} />
+            {site.name}
+          </div>
+          <div className="contact-links">
+            <a href={call} aria-label={"Call Bri at " + site.phone}>
+              <Icon name="phone" /><span>{site.phone}</span>
+            </a>
+            <a href={text}><Icon name="text" />Text Bri</a>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </header>
+      <main>
+        <section className="hero">
+          <HeroMedia />
+          <div className="wrap">
+            <div className="copy">
+              <p className="locations"><Icon name="pin" />{site.cities[0]} <span /> {site.cities[1]}</p>
+              <h1>Sensual Massage<br /> <em>&amp;</em> Nuru Massage</h1>
+              <p className="signature">The right kind of touch can quiet a mind that hasn’t stopped running.</p>
+              <p className="intro">I’m Bri. You’re welcome at my private studio in Bowie, MD. I also travel to clients in Bowie and Washington, DC.</p>
+              <a className="button appointment" href="#services">Request an appointment <Icon name="arrow" /></a>
+            </div>
+          </div>
+        </section>
+        <section id="services" aria-labelledby="choose">
+          <div className="ornament" aria-hidden="true"><Icon name="sensual" /></div>
+          <h2 id="choose">Choose your massage</h2>
+          <InquiryForm emailEnabled={mailEnabled()} />
+        </section>
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }
