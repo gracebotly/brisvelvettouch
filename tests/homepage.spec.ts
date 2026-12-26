@@ -32,6 +32,7 @@ test("server HTML and contact links without scripts", async ({ browser, baseURL 
   expect(response?.headers()["x-robots-tag"]).toBeUndefined();
   await expect(page).toHaveTitle(site.title);
   await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("Full-Body Sensual Massage");
   await expect(page.locator("meta[name=description]")).toHaveAttribute("content", site.description);
   await expect(page.locator("link[rel=canonical]")).toHaveJSProperty("href", site.url);
   await expect(page.locator("meta[name=robots]")).toHaveCount(0);

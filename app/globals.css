@@ -54,6 +54,7 @@ h1 { margin: 23px 0 20px; }
 em { color: #e6bf91; }
 .signature { font: italic 500 clamp(23px, 2vw, 28px)/1.19 var(--serif); color: #f0cba7; max-width: 17em; }
 .intro { font-size: 17px; max-width: 26em; margin: 21px 0 29px; color: #f7eae7; }
+.intro p + p { margin-top: .75em; }
 .button {
   font-weight: 600; gap: 13px; border: 0; border-radius: 40px; min-height: 54px;
   padding: 12px 28px; justify-content: center; background: var(--gold); color: var(--plum);

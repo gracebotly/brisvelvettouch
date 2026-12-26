@@ -64,10 +64,13 @@ export default function Home() {
           <div className="wrap">
             <div className="copy">
               <p className="locations"><Icon name="pin" />{site.cities[0]} <span /> {site.cities[1]}</p>
-              <h1>Sensual Massage<br /> <em>&amp;</em> Nuru Massage</h1>
+              <h1>Full-Body Sensual Massage</h1>
               <p className="signature">The right kind of touch can quiet a mind that hasn’t stopped running.</p>
-              <p className="intro">I’m Bri. You’re welcome at my private studio in Bowie, MD. I also travel to clients in Bowie and Washington, DC.</p>
-              <a className="button appointment" href="#services">Request an appointment <Icon name="arrow" /></a>
+              <div className="intro">
+                <p>I’m Bri. I welcome you to my private studio in Bowie, MD, just 20 minutes from Washington, DC.</p>
+                <p>Prefer the comfort of your own space? I’m happy to travel up to an hour from Bowie for appointments throughout Washington, DC, Maryland, and Northern Virginia.</p>
+              </div>
+              <a className="button appointment" href="#services">Request an Appointment <Icon name="arrow" /></a>
             </div>
           </div>
         </section>
