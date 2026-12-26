@@ -6,6 +6,10 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
+    const heading = page.locator("h1");
+    expect(await heading.innerText()).toBe("Body-to-Body\nSensual Massage");
+    const lines = await heading.evaluate(el => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+    expect(lines).toBeCloseTo(2, 1);
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
     if (width === 375) await expect(page.locator(".appointment")).toBeInViewport({ ratio: 1 });
     await expect(page.locator("header a").first()).toHaveAttribute("href", "tel:+12402044820");
@@ -32,13 +36,18 @@ test("server HTML and contact links without scripts", async ({ browser, baseURL 
   expect(response?.headers()["x-robots-tag"]).toBeUndefined();
   await expect(page).toHaveTitle(site.title);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("h1")).toHaveText("Full-Body Sensual Massage");
+  await expect(page.locator("h1")).toHaveText("Body-to-Body Sensual Massage");
+  await expect(page.locator(".signature")).toHaveText("Unhurried. Attentive. Personal.");
+  await expect(page.locator(".hero p.intro")).toHaveCount(1);
+  await expect(page.locator("meta[property='og:title']")).toHaveAttribute("content", site.title);
+  await expect(page.locator("meta[property='og:description']")).toHaveAttribute("content", site.description);
   await expect(page.locator("meta[name=description]")).toHaveAttribute("content", site.description);
   await expect(page.locator("link[rel=canonical]")).toHaveJSProperty("href", site.url);
   await expect(page.locator("meta[name=robots]")).toHaveCount(0);
   await expect(page.locator("meta[property='og:image']")).toHaveAttribute("content", site.url + "social/bris-velvet-touch.png");
   const graph = JSON.parse(await page.locator("script[type='application/ld+json']").innerHTML())["@graph"];
   expect(graph[1].areaServed).toEqual(site.cities);
+  expect(graph[1].description).toBe(site.description);
   expect(graph[1]).not.toHaveProperty("address");
   expect((await page.locator("body").innerText()).match(/body to body massage/gi)).toHaveLength(1);
   for (const service of site.services) {

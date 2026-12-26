@@ -35,7 +35,10 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     { "@type": "WebSite", name: site.name, url: site.url, publisher: { "@id": business } },
-    { "@type": "Organization", "@id": business, name: site.name, url: site.url, areaServed: site.cities },
+    {
+      "@type": "Organization", "@id": business, name: site.name, url: site.url,
+      description: site.description, areaServed: site.cities,
+    },
   ],
 };
 
@@ -64,12 +67,9 @@ export default function Home() {
           <div className="wrap">
             <div className="copy">
               <p className="locations"><Icon name="pin" />{site.cities[0]} <span /> {site.cities[1]}</p>
-              <h1>Full-Body Sensual Massage</h1>
-              <p className="signature">The right kind of touch can quiet a mind that hasn’t stopped running.</p>
-              <div className="intro">
-                <p>I’m Bri. I welcome you to my private studio in Bowie, MD, just 20 minutes from Washington, DC.</p>
-                <p>Prefer the comfort of your own space? I’m happy to travel up to an hour from Bowie for appointments throughout Washington, DC, Maryland, and Northern Virginia.</p>
-              </div>
+              <h1>Body-to-Body <br />Sensual Massage</h1>
+              <p className="signature">Unhurried. Attentive. Personal.</p>
+              <p className="intro">I’m Bri. Unwind at my private studio in Bowie, just outside Washington, DC, or enjoy the experience in the comfort of your own space.</p>
               <a className="button appointment" href="#services">Request an Appointment <Icon name="arrow" /></a>
             </div>
           </div>
