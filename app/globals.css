@@ -40,8 +40,16 @@ header .contact-links a:last-child:hover { background: #ffffff10; }
   position: absolute; inset: 0 0 0 auto; width: 68%; z-index: -1; overflow: hidden;
   display: grid; place-items: center;
 }
-.media.image { mask-image: linear-gradient(90deg, transparent, #0002 15%, #000 51%); }
 .media.image img, video { width: 100%; height: 100%; object-fit: cover; object-position: 53% 55%; }
+.media.image img { object-position: 50% 0; filter: saturate(.72) brightness(.88); }
+/* Banner background (#29141f) at varying opacity: left fade, bottom fade, overall tint. */
+.media.image::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, #29141f, #29141ff0 5%, #29141fcc 12%, #29141f80 21%, #29141f3b 29%, #29141f0f 36%, #29141f00 42%),
+    linear-gradient(0deg, #29141f, #29141f99 7%, #29141f4d 15%, #29141f14 23%, #29141f00 28%),
+    #29141f40;
+}
 .media.video, .media.monogram { width: 46%; z-index: 0; }
 .media.video video { position: absolute; inset: 0; }
 .media.monogram img { width: 65%; height: 65%; object-fit: contain; }
@@ -98,10 +106,15 @@ h3 { font-size: 36px; margin-bottom: 18px; }
 .privacy { font-size: 14px; }
 footer .wrap { padding-block: 30px; }
 footer .brand { font-size: 27px; }
+@media (min-width: 1024px) {
+  .media.image { width: 45%; }
+}
+@media (min-width: 1800px) {
+  .media.image img { object-position: 50% 14%; }
+}
 @media (min-width: 768px) and (max-width: 960px) {
   .choices label { font-size: 25px; }
   .intro { max-width: 21em; }
-  .media.image { mask-image: linear-gradient(90deg,transparent,#0003 23%,#000 55%); }
 }
 @media (max-width: 767px) {
   .wrap { width: calc(100% - 40px); }
@@ -113,8 +126,7 @@ footer .brand { font-size: 27px; }
   header .contact-links span { display: none; }
   header .contact-links a:last-child { font-size: 14px; padding: 0 12px; gap: 6px; }
   .media.image, .media.monogram, .media.video { position: relative; width: 100%; height: clamp(150px, 27svh, 320px); }
-  .media.image { mask-image: linear-gradient(#000 55%, transparent); }
-  .media.image img { object-position: 50% 59%; }
+  .media.image img { object-position: 50% 14%; }
   .copy { width: 100%; max-width: 500px; margin: auto; text-align: center; padding: 3px 0 36px; }
   .locations { font-size: 11px; gap: 7px; justify-content: center; letter-spacing: .13em; }
   h1 { font-size: clamp(40px, 11.8vw, 65px); line-height: 1; margin: 15px 0; }

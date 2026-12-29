@@ -17,8 +17,8 @@ export const site = {
   logo: "/brand/monogram.svg",
   hero: {
     kind: "image",
-    src: "/media/velvet-candlelight.webp",
-    alt: "Candlelight, pink roses and a glass bottle of massage oil on burgundy velvet",
+    src: "/images/bri-hero.webp",
+    alt: "Bri seated on a wooden swing in soft purple light",
   } as Hero,
   // Public, approved business details only.
   practitioner: "",
