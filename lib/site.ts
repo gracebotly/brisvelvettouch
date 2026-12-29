@@ -18,7 +18,7 @@ export const site = {
   hero: {
     kind: "image",
     src: "/images/bri-hero.webp",
-    alt: "Bri seated on a wooden swing in soft purple light",
+    alt: "Bri seated on a wooden swing in soft purple lighting",
   } as Hero,
   // Public, approved business details only.
   practitioner: "",
