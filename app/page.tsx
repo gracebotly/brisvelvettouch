@@ -69,7 +69,7 @@ export default function Home() {
               <p className="locations"><Icon name="pin" />{site.cities[0]} <span /> {site.cities[1]}</p>
               <h1>Body-to-Body <br />Sensual Massage</h1>
               <p className="signature">Unhurried. Attentive. Personal.</p>
-              <p className="intro">I’m Bri. Unwind at my private studio in Bowie, just outside Washington, DC, or enjoy the experience in the comfort of your own space.</p>
+              <p className="intro">I’m Bri. Unwind at my private studio in Bowie or enjoy the experience in the comfort of your own space.</p>
               <a className="button appointment" href="#services">Request an Appointment <Icon name="arrow" /></a>
             </div>
           </div>
