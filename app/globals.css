@@ -209,7 +209,7 @@ h3 { font-size: 30px; line-height: 1.1; }
   max-width: 960px; margin: auto;
 }
 .faq-media {
-  position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; overflow: hidden;
+  position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden;
   border: 1px solid var(--line); border-radius: 16px; background: var(--ivory);
 }
 .faq-media img { object-fit: cover; }
@@ -229,7 +229,6 @@ h3 { font-size: 30px; line-height: 1.1; }
 @media (max-width: 767px) {
   #faq { padding-block: 40px 44px; }
   .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 480px; }
-  .faq-media { aspect-ratio: 3 / 2; }
 }
 
 footer .wrap { padding-block: 30px; }

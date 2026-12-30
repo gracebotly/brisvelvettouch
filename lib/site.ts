@@ -33,9 +33,9 @@ export const site = {
     alt: "Bri seated on a wooden swing in soft purple lighting",
   } as Hero,
   faq: {
-    heading: "Before you visit",
-    // Leave src empty to show the placeholder. Later: { src: "/images/studio.webp", alt: "..." }
-    image: { src: "", alt: "" } as { src: string; alt: string },
+    heading: "FAQ",
+    // Upload the photo to public/images/studio.jpg. Until then, a placeholder shows.
+    image: { src: "/images/studio.jpg", alt: "Bri’s private massage studio in Bowie, MD" },
     items: [
       {
         question: "What is a Nuru massage?",
