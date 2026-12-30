@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { site, text } from "../lib/site";
+import { site } from "../lib/site";
 import { addDays } from "../lib/request-message";
 import { today } from "../lib/inquiry-validation";
 
@@ -15,8 +15,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
     if (width === 375) await expect(page.locator(".appointment")).toBeInViewport({ ratio: 1 });
     await expect(page.locator("header a").first()).toHaveAttribute("href", "tel:+12402044820");
-    await expect(page.locator("header a").last()).toHaveAttribute("href", text);
-    expect(text).toMatch(/^sms:\+12402044820\?&body=/);
+    await expect(page.locator("header a")).toHaveCount(1);
     await page.locator(".appointment").click();
     await expect(page).toHaveURL(/#services$/);
     // Services come first. The form stays closed until one is requested.

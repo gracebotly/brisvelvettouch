@@ -7,7 +7,7 @@ import { InquiryForm } from "@/components/InquiryForm";
 import { RequestBuilder } from "@/components/RequestBuilder";
 import { indexable } from "@/lib/indexing";
 import { mailEnabled } from "@/lib/mail";
-import { site, call, text } from "@/lib/site";
+import { site, call } from "@/lib/site";
 
 const image = {
   url: "/social/bris-velvet-touch.png",
@@ -58,7 +58,6 @@ export default function Home() {
             <a href={call} aria-label={"Call Bri at " + site.phone}>
               <Icon name="phone" /><span>{site.phone}</span>
             </a>
-            <a href={text}><Icon name="text" />Text Bri</a>
           </div>
         </div>
       </header>
