@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { site } from "../lib/site";
+import { today } from "../lib/inquiry-validation";
 
 for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [1280, 800], [1440, 900]]) {
   test("contact flow at " + width, async ({ page }) => {
@@ -18,13 +19,14 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     await expect(page).toHaveURL(/#services$/);
     await expect(page.locator("#contact")).toBeHidden();
     await page.locator(".choices label").first().click();
-    await expect(page.locator("h3 span:visible")).toHaveText("Contact Bri about Sensual Massage");
+    await expect(page.locator("h3:visible")).toHaveText("Sensual Massage");
+    await expect(page.locator(".price:visible")).toHaveText("Starting at $100 · 1 hour");
     await expect(page.getByRole("radio").first()).toBeFocused();
     await page.keyboard.press("ArrowRight");
-    await expect(page.locator("h3 span:visible")).toHaveText("Contact Bri about Nuru Massage");
+    await expect(page.locator("h3:visible")).toHaveText("Nuru Massage");
     await expect(page.locator(".actions a").first()).toHaveAttribute("href", "tel:+12402044820");
     await expect(page.locator(".actions a").last()).toHaveAttribute("href", "sms:+12402044820");
-    await expect(page.getByRole("button", { name: "Send inquiry" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Send Inquiry" })).toHaveCount(0);
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
   });
 }
@@ -68,6 +70,9 @@ test("production routes and disabled email", async ({ request }) => {
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   expect((await request.post("/api/inquiries", { form: {} })).status()).toBe(422);
   expect((await request.post("/api/inquiries", {
-    form: { name: "Test", email: "test@example.org", service: "nuru" },
+    form: {
+      name: "Test", phone: "240-555-0100", email: "test@example.org", service: "nuru",
+      date: today(), time: "evening",
+    },
   })).status()).toBe(503);
 });

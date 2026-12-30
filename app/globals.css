@@ -89,19 +89,32 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .choices label:has(:checked), .actions a:first-child { background: var(--plum); color: var(--ivory); }
 .choices label:has(:checked) svg { color: #ecc79a; }
 .choices label:not(:has(:checked)) svg:last-child, .choices label:has(:checked) svg:nth-of-type(2),
-fieldset:not(:has(:checked)) #contact, h3 span { display: none; }
+fieldset:not(:has([name=service]:checked)) #contact, .service { display: none; }
 fieldset:has([value=sensual]:checked) .sensual, fieldset:has([value=nuru]:checked) .nuru { display: block; }
 .note, .privacy { max-width: 510px; margin: 22px auto 0; color: #6c555d; }
 #contact, [role=status]:not(:empty) { margin: 34px auto 0; max-width: 480px; }
-#contact, .email { padding-top: 28px; border-top: 1px solid #dbc5ae; }
+#contact { padding-top: 28px; border-top: 1px solid #dbc5ae; }
 h3 { font-size: 36px; margin-bottom: 18px; }
-#contact p a { text-decoration: underline; }
+.price { margin-top: 14px; font-weight: 600; color: var(--wine); }
+.request { margin-top: 24px; }
+.request summary { width: 100%; cursor: pointer; list-style: none; }
+.request summary::-webkit-details-marker { display: none; }
+.request[open] summary { display: none; }
 .actions { justify-content: center; gap: 12px; margin: 22px 0; }
 .actions a { flex: 1; }
+.direct { margin-top: 24px; }
+.direct + .actions { margin-top: 12px; }
+.actions.secondary a { background: none; border: 1px solid var(--line); color: var(--ink); }
+.actions.secondary a:hover { background: #f2e6d6; }
 .email label { display: block; text-align: left; margin-top: 14px; }
-.email input, .email button { display: block; width: 100%; min-height: 50px; }
-.email input { color: var(--ink); border: 1px solid #9f848f; border-radius: 6px; padding: 10px; }
-.email button { margin-top: 24px; }
+.email input, .email select, .email button { display: block; width: 100%; min-width: 0; min-height: 50px; }
+.email input, .email select {
+  font: inherit; color: var(--ink); background: #fff; border: 1px solid #9f848f; border-radius: 6px; padding: 10px;
+}
+.email input[type=date] { appearance: none; text-align: left; }
+.email button { margin-top: 18px; }
+.email .hint { margin-top: 20px; font-size: 14px; color: #6c555d; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .email span, #service-error { color: #94123a; }
 .privacy { font-size: 14px; }
 footer .wrap { padding-block: 30px; }

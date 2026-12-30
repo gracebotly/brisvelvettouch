@@ -1,16 +1,32 @@
 "use client";
 
-import { useActionState, useRef, useState, type SubmitEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type SubmitEvent } from "react";
 import { inquire } from "@/app/inquiry-action";
 import { site, call, text } from "@/lib/site";
-import { validate, failure, success, type Errors } from "@/lib/inquiry-validation";
+import { validate, today, failure, limited, success, type Errors } from "@/lib/inquiry-validation";
 import { Icon } from "./Icons";
+
+const fields = [
+  { name: "name", label: "Name", type: "text", autoComplete: "name", maxLength: 100 },
+  { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel", maxLength: 30 },
+  { name: "email", label: "Email", type: "email", autoComplete: "email", maxLength: 254 },
+  { name: "date", label: "Preferred date", type: "date", autoComplete: "off", maxLength: undefined },
+] as const;
 
 export function InquiryForm({ emailEnabled }: { emailEnabled: boolean }) {
   const [native, action] = useActionState(inquire, undefined);
   const [errors, setErrors] = useState<Errors>(native?.errors ?? {});
   const [status, setStatus] = useState(native?.status ?? 0);
+  const [open, setOpen] = useState(Boolean(native && native.status !== 200));
+  const [minDate, setMinDate] = useState<string>();
   const busy = useRef(false);
+  const message = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (status === 200 || status === 429 || status === 503) {
+      message.current?.scrollIntoView({ block: "center" });
+    }
+  }, [status]);
 
   async function send(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,7 +38,7 @@ export function InquiryForm({ emailEnabled }: { emailEnabled: boolean }) {
     const first = Object.keys(errors)[0];
     if (first) {
       setStatus(422);
-      form.querySelector<HTMLInputElement>('[name="' + first + '"]')?.focus();
+      form.querySelector<HTMLElement>('[name="' + first + '"]')?.focus();
       return;
     }
     busy.current = true;
@@ -31,10 +47,9 @@ export function InquiryForm({ emailEnabled }: { emailEnabled: boolean }) {
       const response = await fetch("/api/inquiries", { method: "POST", body: data });
       if (response.status === 200) {
         form.reset();
-        setStatus(200);
-      } else {
-        setStatus(503);
+        setOpen(false);
       }
+      setStatus(response.status === 200 || response.status === 429 ? response.status : 503);
     } catch {
       setStatus(503);
     } finally {
@@ -42,8 +57,19 @@ export function InquiryForm({ emailEnabled }: { emailEnabled: boolean }) {
     }
   }
 
+  const error = (name: keyof Errors) =>
+    errors[name] && <span id={name + "-error"}>{errors[name]}</span>;
+  const describe = (name: keyof Errors) => ({
+    "aria-invalid": !!errors[name],
+    "aria-describedby": errors[name] ? name + "-error" : undefined,
+  });
+
   return (
-    <form action={emailEnabled ? action : undefined} onSubmit={send} noValidate>
+    <form action={emailEnabled ? action : undefined} onSubmit={send} noValidate
+      onInput={event => {
+        const { name } = event.target as HTMLInputElement;
+        if (name in errors) setErrors({ ...errors, [name]: undefined });
+      }}>
       <fieldset disabled={status === 100}>
         <legend className="sr-only">Choose your massage</legend>
         <div className="choices">
@@ -53,7 +79,7 @@ export function InquiryForm({ emailEnabled }: { emailEnabled: boolean }) {
                 required defaultChecked={native?.values?.service === value}
                 onChange={() => {
                   if (status === 200) setStatus(0);
-                  document.querySelector("#contact .actions")?.scrollIntoView({ block: "nearest" });
+                  document.querySelector("#contact")?.scrollIntoView({ block: "nearest" });
                 }}
                 aria-describedby={errors.service ? "service-error" : undefined} />
               <Icon name={value} />{label}<Icon name="arrow" /><Icon name="check" />
@@ -63,37 +89,56 @@ export function InquiryForm({ emailEnabled }: { emailEnabled: boolean }) {
         {errors.service && <p id="service-error">{errors.service}</p>}
         <p className="note">Questions about body to body massage? I’m happy to explain what each session includes before you decide.</p>
         <div id="contact">
-          <h3>
-            {site.services.map(s => (
-              <span key={s.value} className={s.value}>Contact Bri about {s.label}</span>
-            ))}
-          </h3>
-          <p>Call or text me at <a href={call}>{site.phone}</a> to discuss availability.</p>
-          <div className="actions">
+          {site.services.map(service => (
+            <div key={service.value} className={"service " + service.value}>
+              <h3>{service.label}</h3>
+              <p>{service.description}</p>
+              <p className="price">Starting at {service.price} <span aria-hidden="true">·</span> {service.length}</p>
+            </div>
+          ))}
+          {emailEnabled && (
+            <details className="request" open={open}
+              onToggle={event => {
+                setOpen(event.currentTarget.open);
+                setMinDate(today());
+              }}>
+              <summary className="button">Request This Service</summary>
+              <div className="email">
+                {fields.map(({ name, label, ...input }) => (
+                  <label key={name}>
+                    {label}
+                    <input {...input} name={name} required min={name === "date" ? minDate : undefined}
+                      defaultValue={native?.values?.[name]} {...describe(name)} />
+                    {error(name)}
+                  </label>
+                ))}
+                <label>
+                  Preferred time
+                  <select name="time" required defaultValue={native?.values?.time ?? ""} {...describe("time")}>
+                    <option value="" disabled>Choose a time</option>
+                    {site.times.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                  {error("time")}
+                </label>
+                <div className="trap" aria-hidden="true">
+                  <label>Company<input name="company" type="text" tabIndex={-1} autoComplete="off" /></label>
+                </div>
+                <p className="hint">This is a request, not a confirmed booking.</p>
+                <button className="button" type="submit">{status === 100 ? "Sending…" : "Send Inquiry"}</button>
+                <p className="privacy">I’ll use your details only to respond to your inquiry and arrange your appointment.</p>
+              </div>
+            </details>
+          )}
+          <p className="direct">{emailEnabled ? "Prefer to talk first?" : "Call or text me to discuss availability."}</p>
+          <div className={emailEnabled ? "actions secondary" : "actions"}>
             <a className="button" href={call}><Icon name="phone" />Call Bri</a>
             <a className="button" href={text}><Icon name="text" />Text Bri</a>
           </div>
-          {emailEnabled && (
-            <div className="email">
-              <p>I’ll email you personally to discuss a time and place that work for you.</p>
-              {(["name", "email"] as const).map(field => (
-                <label key={field}>
-                  {field === "name" ? "Name" : "Email"}
-                  <input name={field} type={field === "name" ? "text" : "email"}
-                    required autoComplete={field} maxLength={field === "name" ? 100 : 254}
-                    defaultValue={native?.values?.[field]} aria-invalid={!!errors[field]}
-                    aria-describedby={errors[field] ? field + "-error" : undefined} />
-                  {errors[field] && <span id={field + "-error"}>{errors[field]}</span>}
-                </label>
-              ))}
-              <button className="button" type="submit">{status === 100 ? "Sending…" : "Send inquiry"}</button>
-            </div>
-          )}
-          <p className="privacy">I’ll use your details only to respond to your inquiry and arrange your appointment.</p>
         </div>
       </fieldset>
-      <p role="status" aria-live="polite">
-        {status === 100 ? "Sending…" : status === 200 ? success : status >= 429 ? failure : ""}
+      <p ref={message} role="status" aria-live="polite">
+        {status === 100 ? "Sending…" : status === 200 ? success
+          : status === 429 ? limited : status === 503 ? failure : ""}
       </p>
     </form>
   );
