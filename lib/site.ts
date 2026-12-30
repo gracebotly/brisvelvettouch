@@ -12,11 +12,11 @@ export const site = {
   services: [
     {
       value: "sensual", short: "Sensual", label: "Sensual Massage", price: "$100", length: "1 hour",
-      description: "Warm oil, soft lighting, and slow, unhurried touch.",
+      description: "Warm oil, soft lighting, and slow, unhurried touch. Every session is private and paced around your comfort.",
     },
     {
       value: "nuru", short: "Nuru", label: "Nuru Massage", price: "$100", length: "1 hour",
-      description: "Smooth, warm gel for a gliding, body-to-body feel.",
+      description: "Smooth, warm gel for a gliding, body-to-body feel. Every session is private, relaxed, and never rushed.",
     },
   ],
   times: [
