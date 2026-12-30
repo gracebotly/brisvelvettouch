@@ -25,6 +25,7 @@ export const site = {
     { value: "evening", label: "Evening" },
   ],
   phone: "240-204-4820",
+  email: "justvoya@protonmail.com",
   logo: "/brand/monogram.svg",
   hero: {
     kind: "image",
@@ -50,3 +51,10 @@ export const textMessage = (service?: { label: string; length: string }) =>
 // "?&body=" opens the message correctly on both iPhone and Android.
 export const textLink = (message: string) => "sms:" + number + "?&body=" + encodeURIComponent(message);
 export const text = textLink(textMessage());
+
+// Same message, plus a phone number so Bri can call or text back.
+export const emailMessage = (service: { label: string; length: string }) =>
+  textMessage(service).replace("Name:", "Name:\nPhone number:");
+export const emailLink = (message: string) => "mailto:" + site.email
+  + "?subject=" + encodeURIComponent("Appointment request")
+  + "&body=" + encodeURIComponent(message.replace(/\n/g, "\r\n"));

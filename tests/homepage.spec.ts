@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { site, text, textLink, textMessage } from "../lib/site";
+import { site, text, emailLink, emailMessage, textLink, textMessage } from "../lib/site";
 import { today } from "../lib/inquiry-validation";
 
 for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [1280, 800], [1440, 900]]) {
@@ -25,9 +25,15 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     await expect(page.getByRole("radio").first()).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator("h3:visible")).toHaveText("Nuru Massage");
-    await expect(page.locator(".nuru .text-app")).toHaveAttribute("href", textLink(textMessage(site.services[1])));
-    await page.locator(".nuru .text-copy summary").click();
-    await expect(page.locator(".template:visible")).toContainText("request a Nuru Massage (1 hour)");
+    const nuru = site.services[1];
+    await expect(page.locator(".nuru .by-text .open-app")).toHaveAttribute("href", textLink(textMessage(nuru)));
+    await expect(page.locator(".nuru .by-email .open-app")).toHaveAttribute("href", emailLink(emailMessage(nuru)));
+    expect(emailLink(emailMessage(nuru))).toMatch(/^mailto:[^?]+\?subject=Appointment%20request&body=.*%0D%0A/);
+    for (const option of ["email", "text"]) {
+      await page.locator(".nuru .by-" + option + " summary").click();
+      await expect(page.locator(".template:visible")).toHaveCount(1);
+      await expect(page.locator(".template:visible")).toContainText("request a Nuru Massage (1 hour)");
+    }
     await expect(page.locator("#contact a[href^='tel:']")).toHaveCount(0);
     await expect(page.locator(".request")).toHaveCount(0);
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
@@ -57,7 +63,7 @@ test("server HTML and contact links without scripts", async ({ browser, baseURL 
   for (const service of site.services) {
     await page.locator(".choices label", { hasText: service.label }).click();
     await expect(page.locator("h3:visible")).toHaveText(service.label);
-    await expect(page.locator(".texting:visible")).toHaveCount(1);
+    await expect(page.locator(".reach:visible summary:visible")).toHaveCount(2);
   }
   await page.close();
 });

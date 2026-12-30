@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, type SubmitEvent } from "react";
 import { inquire } from "@/app/inquiry-action";
-import { site, textLink, textMessage } from "@/lib/site";
+import { site, emailLink, emailMessage, textLink, textMessage } from "@/lib/site";
 import { validate, today, failure, limited, success, type Errors } from "@/lib/inquiry-validation";
 import { Icon } from "./Icons";
 
@@ -147,20 +147,36 @@ export function InquiryForm({ emailEnabled }: { emailEnabled: boolean }) {
             </details>
           )}
           {site.services.map(service => {
-            const message = textMessage(service);
-            const style = emailEnabled ? "button outline" : "button";
+            const options = [
+              // The email option steps aside if the built-in form is ever switched on.
+              ...(emailEnabled ? [] : [{
+                icon: "email", label: "Request by email", style: "button",
+                to: site.email, intro: "Email this to", message: emailMessage(service),
+                link: emailLink(emailMessage(service)),
+              } as const]),
+              {
+                icon: "text", label: "Text Bri", style: "button outline",
+                to: site.phone, intro: "Text this to", message: textMessage(service),
+                link: textLink(textMessage(service)),
+              } as const,
+            ];
             return (
-              <div key={service.value} className={"service texting " + service.value}>
-                {/* Phones and tablets: opens the messaging app with the message written. */}
-                <a className={style + " text-app"} href={textLink(message)}><Icon name="text" />Text Bri</a>
-                {/* Computers often cannot send texts, so show the message to copy instead. */}
-                <details className="text-copy">
-                  <summary className={style}><Icon name="text" />Text Bri</summary>
-                  <p>Text this to <strong>{site.phone}</strong></p>
-                  <p className="template">{message}</p>
-                  <button className="button outline" type="button" onClick={() => copy(message)}>Copy message</button>
-                  <p aria-live="polite">{copied}</p>
-                </details>
+              <div key={service.value} className={"service reach " + service.value}>
+                {options.map(({ icon, label, style, to, intro, message, link }) => (
+                  <div key={icon} className={"by-" + icon}>
+                    {/* Phones and tablets: opens the app with the message written. */}
+                    <a className={style + " open-app"} href={link}><Icon name={icon} />{label}</a>
+                    {/* Computers may have no app set up, so show the message to copy instead. */}
+                    <details className="copy-panel" name="reach" onToggle={() => setCopied("")}>
+                      <summary className={style}><Icon name={icon} />{label}</summary>
+                      <p>{intro} <strong>{to}</strong></p>
+                      <p className="template">{message}</p>
+                      <button className="button outline" type="button" onClick={() => copy(message)}>Copy message</button>
+                      {icon === "email" && <p className="app-link"><a href={link}>Open my email app</a></p>}
+                      <p aria-live="polite">{copied}</p>
+                    </details>
+                  </div>
+                ))}
               </div>
             );
           })}

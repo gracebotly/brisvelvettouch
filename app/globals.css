@@ -99,7 +99,10 @@ h3 { font-size: 30px; line-height: 1.1; }
 .price { font-weight: 600; color: var(--wine); white-space: nowrap; }
 .description { margin-top: 8px; color: #6c555d; }
 .request { margin-top: 22px; }
-.texting { margin-top: 12px; }
+.reach { margin-top: 12px; }
+.reach > div + div { margin-top: 12px; }
+#contact:not(:has(.request)) .reach { margin-top: 22px; }
+.app-link { text-align: center; text-decoration: underline; }
 #contact .button { width: 100%; cursor: pointer; }
 .outline { background: none; border: 1px solid var(--line); color: var(--ink); }
 .outline:hover { background: #f2e6d6; }
@@ -120,15 +123,15 @@ h3 { font-size: 30px; line-height: 1.1; }
 .hint { margin-top: 12px; font-size: 14px; text-align: center; color: #6c555d; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .email label > span, #service-error { color: #94123a; }
-.text-copy { display: none; }
-.text-copy p { margin-top: 14px; }
-.text-copy .template {
+.copy-panel { display: none; }
+.copy-panel p { margin-top: 14px; }
+.copy-panel .template {
   margin-bottom: 14px; padding: 14px 18px; border-radius: 16px; background: #f2e6d6; white-space: pre-line;
 }
-.text-copy p:empty { display: none; }
+.copy-panel p:empty { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  .text-app { display: none; }
-  .text-copy { display: block; }
+  .open-app { display: none; }
+  .copy-panel { display: block; }
 }
 footer .wrap { padding-block: 30px; }
 footer .brand { font-size: 27px; }
