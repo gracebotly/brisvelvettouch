@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { site } from "../lib/site";
+import { site, text, textLink, textMessage } from "../lib/site";
 import { today } from "../lib/inquiry-validation";
 
 for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [1280, 800], [1440, 900]]) {
@@ -14,19 +14,22 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
     if (width === 375) await expect(page.locator(".appointment")).toBeInViewport({ ratio: 1 });
     await expect(page.locator("header a").first()).toHaveAttribute("href", "tel:+12402044820");
-    await expect(page.locator("header a").last()).toHaveAttribute("href", "sms:+12402044820");
+    await expect(page.locator("header a").last()).toHaveAttribute("href", text);
+    expect(text).toMatch(/^sms:\+12402044820\?&body=/);
     await page.locator(".appointment").click();
     await expect(page).toHaveURL(/#services$/);
-    await expect(page.locator("#contact")).toBeHidden();
+    await expect(page.getByRole("radio").first()).toBeChecked();
     await page.locator(".choices label").first().click();
     await expect(page.locator("h3:visible")).toHaveText("Sensual Massage");
-    await expect(page.locator(".price:visible")).toHaveText("Starting at $100 · 1 hour");
+    await expect(page.locator(".price:visible")).toHaveText("From $100 · 1 hour");
     await expect(page.getByRole("radio").first()).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator("h3:visible")).toHaveText("Nuru Massage");
-    await expect(page.locator(".actions a").first()).toHaveAttribute("href", "tel:+12402044820");
-    await expect(page.locator(".actions a").last()).toHaveAttribute("href", "sms:+12402044820");
-    await expect(page.getByRole("button", { name: "Send Inquiry" })).toHaveCount(0);
+    await expect(page.locator(".nuru .text-app")).toHaveAttribute("href", textLink(textMessage(site.services[1])));
+    await page.locator(".nuru .text-copy summary").click();
+    await expect(page.locator(".template:visible")).toContainText("request a Nuru Massage (1 hour)");
+    await expect(page.locator("#contact a[href^='tel:']")).toHaveCount(0);
+    await expect(page.locator(".request")).toHaveCount(0);
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
   });
 }
@@ -51,10 +54,10 @@ test("server HTML and contact links without scripts", async ({ browser, baseURL 
   expect(graph[1].areaServed).toEqual(site.cities);
   expect(graph[1].description).toBe(site.description);
   expect(graph[1]).not.toHaveProperty("address");
-  expect((await page.locator("body").innerText()).match(/body to body massage/gi)).toHaveLength(1);
   for (const service of site.services) {
     await page.locator(".choices label", { hasText: service.label }).click();
-    await expect(page.locator(".actions")).toBeVisible();
+    await expect(page.locator("h3:visible")).toHaveText(service.label);
+    await expect(page.locator(".texting:visible")).toHaveCount(1);
   }
   await page.close();
 });

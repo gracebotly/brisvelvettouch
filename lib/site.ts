@@ -11,12 +11,12 @@ export const site = {
   cities: ["Bowie, MD", "Washington, DC"],
   services: [
     {
-      value: "sensual", label: "Sensual Massage", price: "$100", length: "1 hour",
-      description: "A slow, full-body massage with warm oil, soft lighting, and unhurried touch. Every session is private and paced around your comfort.",
+      value: "sensual", short: "Sensual", label: "Sensual Massage", price: "$100", length: "1 hour",
+      description: "Warm oil, soft lighting, and slow, unhurried touch.",
     },
     {
-      value: "nuru", label: "Nuru Massage", price: "$100", length: "1 hour",
-      description: "A Japanese-inspired body-to-body massage using a smooth, warm gel for a gliding feel. Every session is private, relaxed, and never rushed.",
+      value: "nuru", short: "Nuru", label: "Nuru Massage", price: "$100", length: "1 hour",
+      description: "Smooth, warm gel for a gliding, body-to-body feel.",
     },
   ],
   times: [
@@ -39,4 +39,14 @@ export const site = {
 
 const number = "+1" + site.phone.replace(/\D/g, "");
 export const call = "tel:" + number;
-export const text = "sms:" + number;
+
+// Ready-to-finish text messages. Straight apostrophes keep them as plain SMS.
+const blanks = ["Name:", "Preferred date:", "Preferred time:", "Your studio or my place:"];
+export const textMessage = (service?: { label: string; length: string }) =>
+  (service
+    ? ["Hi Bri, I'd like to request a " + service.label + " (" + service.length + ").", "", ...blanks]
+    : ["Hi Bri, I'd like to request an appointment.", "", "Sensual or Nuru:", ...blanks]
+  ).join("\n");
+// "?&body=" opens the message correctly on both iPhone and Android.
+export const textLink = (message: string) => "sms:" + number + "?&body=" + encodeURIComponent(message);
+export const text = textLink(textMessage());
