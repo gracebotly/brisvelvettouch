@@ -10,12 +10,30 @@ export const places = [
   { value: "home", label: "My place", words: "my place" },
 ] as const;
 
+// Start times offered, every 30 minutes. Change these two hours to change the list.
+const firstHour = 9; // 9:00 AM
+const lastHour = 21; // 9:00 PM
+export const slots = Array.from({ length: (lastHour - firstHour) * 2 + 1 }, (_, index) => {
+  const hour = firstHour + Math.floor(index / 2);
+  const minutes = index % 2 ? "30" : "00";
+  return {
+    value: String(hour).padStart(2, "0") + ":" + minutes,
+    label: (hour % 12 || 12) + ":" + minutes + (hour < 12 ? " AM" : " PM"),
+  };
+});
+
+// The time right now where Bri is, as HH:MM.
+export function clock() {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "America/New_York", hour: "2-digit", minute: "2-digit",
+  }).format(new Date());
+}
+
 export type Service = (typeof site.services)[number];
 export type Day = (typeof days)[number]["value"];
-export type Time = (typeof site.times)[number]["value"];
 export type Place = (typeof places)[number]["value"];
 export type Request = {
-  service: Service; name: string; day: Day; date: string; time: Time; place: Place; phone?: string;
+  service: Service; name: string; day: Day; date: string; time: string; place: Place; phone?: string;
 };
 
 // Dates are YYYY-MM-DD. UTC keeps the calendar day fixed in every time zone.
@@ -40,7 +58,8 @@ export function requestMessage(request: Request, now: string) {
   const name = request.name.trim();
   const phone = request.phone?.trim();
   return "Hi Bri, " + (name ? "I'm " + name + ". " : "")
-    + "I'd like to request a " + service.label + " (" + service.length + ") " + when
-    + " in the " + time + ", at " + places.find(option => option.value === place)!.words
+    + "I'd like to request a " + service.label + " (" + service.length + ") at "
+    + places.find(option => option.value === place)!.words + " " + when
+    + " at " + (slots.find(option => option.value === time)?.label ?? "a time that works for you")
     + ". Are you available?" + (phone ? " My phone number is " + phone + "." : "");
 }

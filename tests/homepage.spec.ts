@@ -21,7 +21,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     await expect(page).toHaveURL(/#services$/);
     // Services come first. The form stays closed until one is requested.
     const form = page.locator("#contact");
-    const send = page.getByRole("button", { name: "Copy my request" });
+    const send = page.getByRole("button", { name: "Copy message" });
     await expect(page.locator(".card:visible")).toHaveCount(2);
     await expect(page.locator(".card .price").first()).toHaveText("From $100 · 1 hour");
     await expect(form).toBeHidden();
@@ -41,15 +41,17 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     await page.getByRole("button", { name: "Request Nuru Massage" }).click();
     await expect(form.locator("h3")).toHaveText("Request Nuru Massage");
     await expect(page.getByLabel("Your name")).toHaveValue("Sam");
-    await page.locator(".chips label", { hasText: "Morning" }).click();
+    await send.click();
+    await expect(page.locator("#time-error")).toHaveText("Please choose a time.");
+    await page.getByLabel("Time").selectOption({ label: "7:30 PM" });
     await page.locator(".chips label", { hasText: "My place" }).click();
     await page.locator(".chips label", { hasText: "Pick a date" }).click();
     await send.click();
     await expect(page.locator("#date-error")).toBeVisible();
     await page.getByLabel("Preferred date").fill(addDays(today(), 3));
     const bubble = page.locator(".bubble");
-    await expect(bubble).toContainText("I'm Sam. I'd like to request a Nuru Massage (1 hour) on ");
-    await expect(bubble).toContainText("in the morning, at my place. Are you available?");
+    await expect(bubble).toContainText("I'm Sam. I'd like to request a Nuru Massage (1 hour) at my place on ");
+    await expect(bubble).toContainText(" at 7:30 PM. Are you available?");
     await expect(page.locator("a.on-touch")).toHaveAttribute("href", /^sms:\+12402044820\?&body=Hi%20Bri%2C%20I'm%20Sam/);
     await page.locator(".choices label", { hasText: "Email" }).click();
     await page.getByLabel("Phone number (optional)").fill("240-555-0100");
