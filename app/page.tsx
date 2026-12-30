@@ -4,6 +4,7 @@ import { HeroMedia } from "@/components/HeroMedia";
 import { Footer } from "@/components/Footer";
 import { Icon } from "@/components/Icons";
 import { InquiryForm } from "@/components/InquiryForm";
+import { RequestBuilder } from "@/components/RequestBuilder";
 import { indexable } from "@/lib/indexing";
 import { mailEnabled } from "@/lib/mail";
 import { site, call, text } from "@/lib/site";
@@ -77,7 +78,7 @@ export default function Home() {
         <section id="services" aria-labelledby="choose">
           <div className="ornament" aria-hidden="true"><Icon name="sensual" /></div>
           <h2 id="choose">Choose your massage</h2>
-          <InquiryForm emailEnabled={mailEnabled()} />
+          {mailEnabled() ? <InquiryForm emailEnabled /> : <RequestBuilder />}
         </section>
       </main>
       <Footer />
