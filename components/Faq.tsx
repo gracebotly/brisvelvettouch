@@ -6,7 +6,6 @@ export function Faq() {
   const { heading, image, items } = site.faq;
   return (
     <section id="faq" aria-labelledby="faq-heading">
-      <div className="ornament" aria-hidden="true"><Icon name="sensual" /></div>
       <h2 id="faq-heading">{heading}</h2>
       <div className="faq-grid">
         <div className="faq-media">
