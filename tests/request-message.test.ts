@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { site } from "../lib/site";
-import { addDays, clock, requestMessage, slots, type Request } from "../lib/request-message";
+import { addDays, clock, requestMessage, toTime, type Request } from "../lib/request-message";
 
 const base: Request = {
   service: site.services[0], name: " Sam ", day: "tomorrow", date: "", time: "19:00", place: "studio",
@@ -21,8 +21,12 @@ test("stays readable before the page has loaded and before details are added", (
   assert.match(requestMessage({ ...base, day: "date" }, "2026-12-31"), /on a day that works for you/);
 });
 
-test("offers half-hour start times and reads the clock as HH:MM", () => {
-  assert.deepEqual([slots[0].label, slots[7].label, slots.at(-1)!.label], ["9:00 AM", "12:30 PM", "9:00 PM"]);
+test("converts 12-hour choices and reads the clock as HH:MM", () => {
+  assert.deepEqual([
+    toTime("12", "00", "AM"), toTime("12", "30", "PM"), toTime("7", "30", "PM"), toTime("9", "00", "AM"), toTime("", "00", "PM"),
+  ], ["00:00", "12:30", "19:30", "09:00", ""]);
+  assert.match(requestMessage({ ...base, time: "12:30" }, "2026-12-31"), / at 12:30 PM\./);
+  assert.match(requestMessage({ ...base, time: "00:00" }, "2026-12-31"), / at 12:00 AM\./);
   assert.match(clock(), /^([01]\d|2[0-3]):[0-5]\d$/);
   assert.match(requestMessage({ ...base, time: "" }, "2026-12-31"), /at a time that works for you\. Are you available\?$/);
 });

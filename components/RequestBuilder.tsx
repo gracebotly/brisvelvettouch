@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } fr
 import { site, emailLink, textLink } from "@/lib/site";
 import { today } from "@/lib/inquiry-validation";
 import {
-  addDays, clock, days, places, requestMessage, slots, type Day, type Place, type Service,
+  addDays, clock, days, halves, hours, minutes, places, requestMessage, toTime,
+  type Day, type Half, type Minute, type Place, type Service,
 } from "@/lib/request-message";
 import { Icon } from "./Icons";
 
@@ -42,7 +43,9 @@ export function RequestBuilder() {
   const [name, setName] = useState("");
   const [day, setDay] = useState<Day>("tomorrow");
   const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
+  const [hour, setHour] = useState("");
+  const [minute, setMinute] = useState<Minute>("00");
+  const [half, setHalf] = useState<Half>("PM");
   const [place, setPlace] = useState<Place>("studio");
   const [channel, setChannel] = useState<Channel>("text");
   const [phone, setPhone] = useState("");
@@ -53,11 +56,12 @@ export function RequestBuilder() {
   const cards = useRef<Partial<Record<Service["value"], HTMLButtonElement | null>>>({});
   const nameInput = useRef<HTMLInputElement>(null);
   const dateInput = useRef<HTMLInputElement>(null);
-  const timeInput = useRef<HTMLSelectElement>(null);
+  const hourInput = useRef<HTMLSelectElement>(null);
   // The page is prerendered, so today’s date is only known in the browser.
   const now = useSyncExternalStore(never, today, () => "");
 
   const byEmail = channel === "email";
+  const time = toTime(hour, minute, half);
   const chosen = site.services.find(option => option.value === service)!;
   const message = requestMessage({
     service: chosen, name, day, date, time, place, phone: byEmail ? phone : undefined,
@@ -100,7 +104,7 @@ export function RequestBuilder() {
     const isToday = day === "today" || (day === "date" && date === now);
     if (!time || (isToday && time <= clock())) {
       setError(time ? "past" : "time");
-      timeInput.current?.focus();
+      hourInput.current?.focus();
       return false;
     }
     setError(undefined);
@@ -165,20 +169,28 @@ export function RequestBuilder() {
             {error === "date" && <span id="date-error">Pick a date from today onward.</span>}
           </label>
         )}
-        <label className="field">
-          Time
-          <select ref={timeInput} value={time}
-            onChange={event => { setTime(event.target.value); setError(undefined); }}
-            aria-invalid={badTime} aria-describedby={badTime ? "time-error" : undefined}>
-            <option value="" disabled>Choose a time</option>
-            {slots.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-          </select>
+        <fieldset>
+          <legend>Time</legend>
+          <div className="time">
+            <div className="field">
+              <select ref={hourInput} aria-label="Hour" value={hour}
+                onChange={event => { setHour(event.target.value); setError(undefined); }}
+                aria-invalid={badTime} aria-describedby={badTime ? "time-error" : undefined}>
+                <option value="" disabled>Hour</option>
+                {hours.map(value => <option key={value}>{value}</option>)}
+              </select>
+            </div>
+            <Choices legend="Minutes" name="minute" className="choices" options={minutes} value={minute}
+              onChange={value => { setMinute(value); setError(undefined); }} />
+            <Choices legend="AM or PM" name="half" className="choices" options={halves} value={half}
+              onChange={value => { setHalf(value); setError(undefined); }} />
+          </div>
           {badTime && (
-            <span id="time-error">
-              {error === "past" ? "That time has passed. Choose a later one." : "Please choose a time."}
-            </span>
+            <p className="time-error" id="time-error">
+              {error === "past" ? "That time has passed. Choose a later one." : "Please choose an hour."}
+            </p>
           )}
-        </label>
+        </fieldset>
         <Choices legend="Where" name="place" className="chips" options={places} value={place} onChange={setPlace} />
         <div className="bubble">
           <p><span className="sr-only">Your message: </span>{message}</p>

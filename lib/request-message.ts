@@ -10,17 +10,28 @@ export const places = [
   { value: "home", label: "My place", words: "my place" },
 ] as const;
 
-// Start times offered, every 30 minutes. Change these two hours to change the list.
-const firstHour = 9; // 9:00 AM
-const lastHour = 21; // 9:00 PM
-export const slots = Array.from({ length: (lastHour - firstHour) * 2 + 1 }, (_, index) => {
-  const hour = firstHour + Math.floor(index / 2);
-  const minutes = index % 2 ? "30" : "00";
-  return {
-    value: String(hour).padStart(2, "0") + ":" + minutes,
-    label: (hour % 12 || 12) + ":" + minutes + (hour < 12 ? " AM" : " PM"),
-  };
-});
+export const hours = Array.from({ length: 12 }, (_, index) => String(index + 1));
+export const minutes = [
+  { value: "00", label: ":00" },
+  { value: "30", label: ":30" },
+] as const;
+export const halves = [
+  { value: "AM", label: "AM" },
+  { value: "PM", label: "PM" },
+] as const;
+export type Minute = (typeof minutes)[number]["value"];
+export type Half = (typeof halves)[number]["value"];
+
+// 7, 30, PM becomes 19:30, so times can be compared.
+export function toTime(hour: string, minute: Minute, half: Half) {
+  if (!hour) return "";
+  return String(Number(hour) % 12 + (half === "PM" ? 12 : 0)).padStart(2, "0") + ":" + minute;
+}
+
+function spokenTime(time: string) {
+  const hour = Number(time.slice(0, 2));
+  return (hour % 12 || 12) + time.slice(2) + (hour < 12 ? " AM" : " PM");
+}
 
 // The time right now where Bri is, as HH:MM.
 export function clock() {
@@ -60,6 +71,6 @@ export function requestMessage(request: Request, now: string) {
   return "Hi Bri, " + (name ? "I'm " + name + ". " : "")
     + "I'd like to request a " + service.label + " (" + service.length + ") at "
     + places.find(option => option.value === place)!.words + " " + when
-    + " at " + (slots.find(option => option.value === time)?.label ?? "a time that works for you")
+    + " at " + (time ? spokenTime(time) : "a time that works for you")
     + ". Are you available?" + (phone ? " My phone number is " + phone + "." : "");
 }

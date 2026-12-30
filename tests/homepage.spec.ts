@@ -42,8 +42,11 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     await expect(form.locator("h3")).toHaveText("Request Nuru Massage");
     await expect(page.getByLabel("Your name")).toHaveValue("Sam");
     await send.click();
-    await expect(page.locator("#time-error")).toHaveText("Please choose a time.");
-    await page.getByLabel("Time").selectOption({ label: "7:30 PM" });
+    await expect(page.locator("#time-error")).toHaveText("Please choose an hour.");
+    await page.getByLabel("Hour").selectOption("7");
+    await expect(page.locator(".bubble")).toContainText(" at 7:00 PM.");
+    await page.locator(".time label", { hasText: ":30" }).click();
+    await page.locator(".time label", { hasText: "AM" }).click();
     await page.locator(".chips label", { hasText: "My place" }).click();
     await page.locator(".chips label", { hasText: "Pick a date" }).click();
     await send.click();
@@ -51,7 +54,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     await page.getByLabel("Preferred date").fill(addDays(today(), 3));
     const bubble = page.locator(".bubble");
     await expect(bubble).toContainText("I'm Sam. I'd like to request a Nuru Massage (1 hour) at my place on ");
-    await expect(bubble).toContainText(" at 7:30 PM. Are you available?");
+    await expect(bubble).toContainText(" at 7:30 AM. Are you available?");
     await expect(page.locator("a.on-touch")).toHaveAttribute("href", /^sms:\+12402044820\?&body=Hi%20Bri%2C%20I'm%20Sam/);
     await page.locator(".choices label", { hasText: "Email" }).click();
     await page.getByLabel("Phone number (optional)").fill("240-555-0100");
