@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { site, text, emailLink, emailMessage, textLink, textMessage } from "../lib/site";
+import { site, text } from "../lib/site";
+import { addDays } from "../lib/request-message";
 import { today } from "../lib/inquiry-validation";
 
 for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [1280, 800], [1440, 900]]) {
@@ -18,24 +19,33 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     expect(text).toMatch(/^sms:\+12402044820\?&body=/);
     await page.locator(".appointment").click();
     await expect(page).toHaveURL(/#services$/);
-    await expect(page.getByRole("radio").first()).toBeChecked();
-    await page.locator(".choices label").first().click();
-    await expect(page.locator("h3:visible")).toHaveText("Sensual Massage");
-    await expect(page.locator(".price:visible")).toHaveText("From $100 · 1 hour");
-    await expect(page.getByRole("radio").first()).toBeFocused();
-    await page.keyboard.press("ArrowRight");
-    await expect(page.locator("h3:visible")).toHaveText("Nuru Massage");
-    const nuru = site.services[1];
-    await expect(page.locator(".nuru .by-text .open-app")).toHaveAttribute("href", textLink(textMessage(nuru)));
-    await expect(page.locator(".nuru .by-email .open-app")).toHaveAttribute("href", emailLink(emailMessage(nuru)));
-    expect(emailLink(emailMessage(nuru))).toMatch(/^mailto:[^?]+\?subject=Appointment%20request&body=.*%0D%0A/);
-    for (const option of ["email", "text"]) {
-      await page.locator(".nuru .by-" + option + " summary").click();
-      await expect(page.locator(".template:visible")).toHaveCount(1);
-      await expect(page.locator(".template:visible")).toContainText("request a Nuru Massage (1 hour)");
-    }
-    await expect(page.locator("#contact a[href^='tel:']")).toHaveCount(0);
-    await expect(page.locator(".request")).toHaveCount(0);
+    // The preselected request is complete except for a name.
+    const card = page.locator("#contact");
+    const send = page.getByRole("button", { name: "Copy my request" });
+    await expect(card.locator("h3:visible")).toHaveText("Sensual Massage");
+    await expect(card.locator(".price:visible")).toHaveText("From $100 · 1 hour");
+    await send.click();
+    await expect(page.locator("#name-error")).toBeVisible();
+    await expect(page.getByLabel("Your name")).toBeFocused();
+    await page.getByLabel("Your name").fill("Sam");
+    await expect(page.locator("#name-error")).toHaveCount(0);
+    // Every tap rewrites the message.
+    await page.locator(".choices label", { hasText: "Nuru" }).click();
+    await expect(card.locator("h3:visible")).toHaveText("Nuru Massage");
+    await page.locator(".chips label", { hasText: "Morning" }).click();
+    await page.locator(".chips label", { hasText: "My place" }).click();
+    await page.locator(".chips label", { hasText: "Pick a date" }).click();
+    await send.click();
+    await expect(page.locator("#date-error")).toBeVisible();
+    await page.getByLabel("Preferred date").fill(addDays(today(), 3));
+    const bubble = page.locator(".bubble");
+    await expect(bubble).toContainText("I'm Sam. I'd like to request a Nuru Massage (1 hour) on ");
+    await expect(bubble).toContainText("in the morning, at my place. Are you available?");
+    await expect(page.locator("a.on-touch")).toHaveAttribute("href", /^sms:\+12402044820\?&body=Hi%20Bri%2C%20I'm%20Sam/);
+    await page.locator(".choices label", { hasText: "Email" }).click();
+    await page.getByLabel("Phone number (optional)").fill("240-555-0100");
+    await expect(bubble).toContainText("My phone number is 240-555-0100.");
+    await expect(page.locator("a.on-touch")).toHaveAttribute("href", /^mailto:[^?]+\?subject=Appointment%20request&body=Hi%20Bri/);
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
   });
 }
@@ -60,11 +70,12 @@ test("server HTML and contact links without scripts", async ({ browser, baseURL 
   expect(graph[1].areaServed).toEqual(site.cities);
   expect(graph[1].description).toBe(site.description);
   expect(graph[1]).not.toHaveProperty("address");
+  // Both services are in the HTML for search engines, and the default link works without scripts.
   for (const service of site.services) {
-    await page.locator(".choices label", { hasText: service.label }).click();
-    await expect(page.locator("h3:visible")).toHaveText(service.label);
-    await expect(page.locator(".reach:visible summary:visible")).toHaveCount(2);
+    await expect(page.locator("h3", { hasText: service.label })).toHaveCount(1);
+    await expect(page.locator(".description", { hasText: service.description })).toHaveCount(1);
   }
+  await expect(page.locator("a.on-touch")).toHaveAttribute("href", /^sms:.*Sensual%20Massage/);
   await page.close();
 });
 

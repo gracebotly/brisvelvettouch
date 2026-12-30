@@ -133,6 +133,40 @@ h3 { font-size: 30px; line-height: 1.1; }
   .open-app { display: none; }
   .copy-panel { display: block; }
 }
+/* Request builder */
+.builder legend { padding: 0; margin-bottom: 6px; font-size: 14px; color: #6c555d; }
+.builder #contact > fieldset, .field { display: block; margin-top: 18px; }
+.field { font-size: 14px; color: #6c555d; }
+.field input {
+  display: block; width: 100%; min-width: 0; min-height: 50px; margin-top: 6px; padding: 10px 14px;
+  font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #9f848f; border-radius: 10px;
+}
+.field input[type=date] { appearance: none; text-align: left; }
+.field input:focus-visible { outline: 2px solid var(--wine); outline-offset: 0; }
+.field > span:not(.sr-only) { color: #94123a; }
+.chips { display: flex; gap: 8px; }
+.chips label {
+  flex: 1; display: grid; place-items: center; min-height: 48px; padding: 0 4px;
+  border: 1px solid var(--line); border-radius: 40px; font-size: 15px; white-space: nowrap;
+  transition: background-color .2s, color .2s;
+}
+.chips label:hover { background: #f2e6d6; }
+.chips label:has(:checked) { background: var(--plum); border-color: var(--plum); color: var(--ivory); }
+.chips label:has(:focus-visible) { outline: 3px solid var(--wine); outline-offset: 2px; }
+.bubble {
+  margin-top: 22px; padding: 16px 18px; border-radius: 18px 18px 4px; background: #f2e6d6;
+  overflow-wrap: anywhere;
+}
+.builder #contact .choices label { grid-auto-flow: column; justify-content: center; gap: 8px; }
+.builder #contact .button { margin-top: 14px; }
+.sent p { margin-top: 12px; text-align: center; }
+.sent a { text-decoration: underline; }
+.on-computer { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .on-touch { display: none; }
+  .button.on-computer { display: flex; }
+  .sent.on-computer { display: block; }
+}
 footer .wrap { padding-block: 30px; }
 footer .brand { font-size: 27px; }
 @media (min-width: 1024px) {
@@ -174,6 +208,8 @@ footer .brand { font-size: 27px; }
   header .contact-links a:last-child svg { display: none; }
 }
 @media (max-width: 359px) {
+  .chips { gap: 5px; }
+  .chips label { font-size: 13px; padding: 0; }
   header .contact-links a:last-child svg { display: block; }
   header .contact-links a:last-child { font-size: 0; gap: 0; }
 }
