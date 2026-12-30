@@ -89,6 +89,13 @@ test("server HTML and contact links without scripts", async ({ browser, baseURL 
     await expect(page.locator(".card .description", { hasText: service.description })).toBeVisible();
   }
   await expect(page.locator("#contact")).toBeHidden();
+  // The first question is open, and the rest open on tap without scripts.
+  const questions = page.locator("#faq details");
+  await expect(questions).toHaveCount(site.faq.items.length);
+  await expect(questions.first().locator("p")).toBeVisible();
+  await expect(questions.nth(1).locator("p")).toBeHidden();
+  await questions.nth(1).locator("summary").click();
+  await expect(questions.nth(1).locator("p")).toHaveText(site.faq.items[1].answer);
   await page.close();
 });
 

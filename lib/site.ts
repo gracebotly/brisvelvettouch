@@ -32,6 +32,33 @@ export const site = {
     src: "/images/bri-hero.webp",
     alt: "Bri seated on a wooden swing in soft purple lighting",
   } as Hero,
+  faq: {
+    heading: "Before you visit",
+    // Leave src empty to show the placeholder. Later: { src: "/images/studio.webp", alt: "..." }
+    image: { src: "", alt: "" } as { src: string; alt: string },
+    items: [
+      {
+        question: "What is a Nuru massage?",
+        answer: "A body-to-body massage using smooth, warm gel for a gliding feel. Sessions are private, relaxed, and never rushed.",
+      },
+      {
+        question: "How is Sensual different from Nuru?",
+        answer: "Sensual uses warm oil and slow, unhurried touch. Nuru uses a smooth, warm gel.",
+      },
+      {
+        question: "Where is your studio?",
+        answer: "My private studio is in Bowie, MD. [WHEN THE ADDRESS IS SHARED]",
+      },
+      {
+        question: "Do you travel to Washington, DC?",
+        answer: "Yes, I travel to Bowie and Washington, DC. [TRAVEL FEE, IF ANY]",
+      },
+      {
+        question: "How do I book?",
+        answer: "Choose a massage above, then text or email your request. [PAYMENT AND CANCELLATION DETAILS]",
+      },
+    ],
+  },
   // Public, approved business details only.
   practitioner: "",
   status: "",
