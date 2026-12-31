@@ -11,12 +11,12 @@ export const site = {
   cities: ["Bowie, MD", "Washington, DC"],
   services: [
     {
-      value: "sensual", short: "Sensual", label: "Sensual Massage", price: "$100", length: "1 hour",
-      description: "Warm oil, soft lighting, and slow, unhurried touch. Every session is private and paced around your comfort.",
+      value: "sensual", short: "Sensual", label: "Sensual Massage", price: "$250", length: "1 hour",
+      description: "A sensual deep-tissue massage using warm oils and focused pressure to release muscle tension and promote relaxation. Each session includes a prostate massage.",
     },
     {
-      value: "nuru", short: "Nuru", label: "Nuru Massage", price: "$100", length: "1 hour",
-      description: "Smooth, warm gel for a gliding, body-to-body feel. Every session is private, relaxed, and never rushed.",
+      value: "nuru", short: "Nuru", label: "Nuru Massage", price: "$350", length: "1 hour",
+      description: "An immersive body-to-body massage using silky Nuru gel and smooth, gliding movements. The experience combines full-body contact with intimate touch.",
     },
   ],
   times: [
@@ -38,24 +38,20 @@ export const site = {
     image: { src: "/images/studio.jpg", alt: "Bri’s private massage studio in Bowie, MD" },
     items: [
       {
-        question: "What is a Nuru massage?",
-        answer: "A body-to-body massage using smooth, warm gel for a gliding feel. Sessions are private, relaxed, and never rushed.",
+        question: "Do you come to me in DC, Maryland, or Virginia?",
+        answer: "Yes! I offer mobile massage within about a 40-minute drive of Bowie, MD, including Washington, DC, and parts of Maryland and Northern Virginia. The travel fee is $20.",
       },
       {
-        question: "How is Sensual different from Nuru?",
-        answer: "Sensual uses warm oil and slow, unhurried touch. Nuru uses a smooth, warm gel.",
+        question: "When are you available?",
+        answer: "I work for myself, so my schedule is flexible. I take appointments every day from 7:00 AM to 12:00 AM, based on availability. Same-day requests are always welcome when I have an opening.",
       },
       {
         question: "Where is your studio?",
-        answer: "My private studio is in Bowie, MD. [WHEN THE ADDRESS IS SHARED]",
+        answer: "My private studio is in Bowie, MD, near Woodmore Towne Centre and about a 20-minute drive from Washington, DC. I'll send you the exact address once your appointment is confirmed.",
       },
       {
-        question: "Do you travel to Washington, DC?",
-        answer: "Yes, I travel to Bowie and Washington, DC. [TRAVEL FEE, IF ANY]",
-      },
-      {
-        question: "How do I book?",
-        answer: "Choose a massage above, then text or email your request. [PAYMENT AND CANCELLATION DETAILS]",
+        question: "What's the difference between Nuru and Sensual?",
+        answer: "Sensual comes with hj and nuru fs.",
       },
     ],
   },
