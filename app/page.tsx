@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 import { HeroMedia } from "@/components/HeroMedia";
+import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
 import { Icon } from "@/components/Icons";
 import { InquiryForm } from "@/components/InquiryForm";
@@ -79,6 +80,7 @@ export default function Home() {
           <h2 id="choose">Choose your massage</h2>
           {mailEnabled() ? <InquiryForm emailEnabled /> : <RequestBuilder />}
         </section>
+        <Faq />
       </main>
       <Footer />
     </>

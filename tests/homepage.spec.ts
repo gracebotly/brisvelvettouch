@@ -22,7 +22,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     const form = page.locator("#contact");
     const send = page.getByRole("button", { name: "Copy message" });
     await expect(page.locator(".card:visible")).toHaveCount(2);
-    await expect(page.locator(".card .price").first()).toHaveText("From $100 · 1 hour");
+    await expect(page.locator(".card .price")).toHaveText(["From $250 · 1 hour", "From $350 · 1 hour"]);
     await expect(form).toBeHidden();
     await page.getByRole("button", { name: "Request Sensual Massage" }).click();
     await expect(form.locator("h3")).toHaveText("Request Sensual Massage");
@@ -89,6 +89,15 @@ test("server HTML and contact links without scripts", async ({ browser, baseURL 
     await expect(page.locator(".card .description", { hasText: service.description })).toBeVisible();
   }
   await expect(page.locator("#contact")).toBeHidden();
+  // The first question is open, and the rest open on tap without scripts.
+  const questions = page.locator("#faq details");
+  await expect(questions).toHaveCount(4);
+  await expect(questions.locator("h3")).toHaveText(site.faq.items.map(item => item.question));
+  await expect(questions.locator("p")).toHaveText(site.faq.items.map(item => item.answer));
+  await expect(questions.first().locator("p")).toBeVisible();
+  await expect(questions.nth(1).locator("p")).toBeHidden();
+  await questions.nth(1).locator("summary").click();
+  await expect(questions.nth(1).locator("p")).toHaveText(site.faq.items[1].answer);
   await page.close();
 });
 
