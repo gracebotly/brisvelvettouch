@@ -43,7 +43,7 @@ export const site = {
       },
       {
         question: "When are you available?",
-        answer: "I work for myself, so my schedule is flexible. I take appointments every day from 7:00 AM to 12:00 AM, based on availability. Same-day requests are always welcome when I have an opening.",
+        answer: "I work for myself, so my schedule is flexible. I open late and take appointments every day from 7:00 AM to 12:00 AM, based on availability. Same-day requests are always welcome when I have an opening.",
       },
       {
         question: "Where is your studio?",
@@ -51,7 +51,7 @@ export const site = {
       },
       {
         question: "What's the difference between Nuru and Sensual?",
-        answer: "Sensual comes with hj and nuru fs.",
+        answer: "Sensual comes with hj and nuru comes with full experience.",
       },
     ],
   },
