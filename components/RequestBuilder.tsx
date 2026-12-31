@@ -134,7 +134,7 @@ export function RequestBuilder() {
             <article key={option.value} className={selected ? "card selected" : "card"}>
               <Icon name={option.value} />
               <h3>{option.label}</h3>
-              <p className="price">From {option.price} · {option.length}</p>
+              <p className="price">{option.price} · {option.length}</p>
               <p className="description">{option.description}</p>
               <button className="button" type="button" aria-expanded={selected} aria-controls="contact"
                 aria-label={(selected ? "Selected: " : "Request ") + option.label}

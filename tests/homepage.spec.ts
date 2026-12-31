@@ -22,7 +22,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
     const form = page.locator("#contact");
     const send = page.getByRole("button", { name: "Copy message" });
     await expect(page.locator(".card:visible")).toHaveCount(2);
-    await expect(page.locator(".card .price")).toHaveText(["From $250 · 1 hour", "From $350 · 1 hour"]);
+    await expect(page.locator(".card .price")).toHaveText(["$250 · 1 hour", "$350 · 1 hour"]);
     await expect(form).toBeHidden();
     await page.getByRole("button", { name: "Request Sensual Massage" }).click();
     await expect(form.locator("h3")).toHaveText("Request Sensual Massage");
@@ -76,6 +76,7 @@ test("server HTML and contact links without scripts", async ({ browser, baseURL 
   await expect(page.locator("meta[property='og:title']")).toHaveAttribute("content", site.title);
   await expect(page.locator("meta[property='og:description']")).toHaveAttribute("content", site.description);
   await expect(page.locator("meta[name=description]")).toHaveAttribute("content", site.description);
+  expect(site.description).toContain("Nuru massage");
   await expect(page.locator("link[rel=canonical]")).toHaveJSProperty("href", site.url);
   await expect(page.locator("meta[name=robots]")).toHaveCount(0);
   await expect(page.locator("meta[property='og:image']")).toHaveAttribute("content", site.url + "social/bris-velvet-touch.png");

@@ -7,7 +7,7 @@ export const site = {
   url: "https://brisvelvettouch.com/",
   name: "Bri’s Velvet Touch",
   title: "Body-to-Body Sensual Massage | Bowie, MD & Washington, DC",
-  description: "Enjoy a body-to-body sensual massage at Bri’s private studio in Bowie, MD, or request a visit to your own space in Bowie or Washington, DC.",
+  description: "Enjoy a sensual massage or a body-to-body Nuru massage at Bri’s private studio in Bowie, MD, or request a visit to your own space in Bowie or Washington, DC.",
   cities: ["Bowie, MD", "Washington, DC"],
   services: [
     {
