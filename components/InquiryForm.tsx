@@ -101,7 +101,7 @@ export function InquiryForm({ emailEnabled }: { emailEnabled: boolean }) {
             <div key={service.value} className={"service " + service.value}>
               <div className="heading">
                 <h3>{service.label}</h3>
-                <p className="price">From {service.price} · {service.length}</p>
+                <p className="price">{service.price} · {service.length}</p>
               </div>
               <p className="description">{service.description}</p>
             </div>
